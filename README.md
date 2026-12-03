@@ -1,6 +1,3 @@
-# market-movers-research-agent
-Provides daily research context to the top 10 movers. Powered by topstock-api.
-
 # Market Movers Research Agent
 
 A Python agentic AI service that answers questions like *"Why is this stock moving today, and what's the context?"* with a sourced research brief. It builds on an existing Swift/Vapor stock-movers API and is designed to demonstrate production-grade backend and AI engineering.
