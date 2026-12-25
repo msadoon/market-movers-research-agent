@@ -2,7 +2,6 @@ from enum import StrEnum
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import httpx2
-import uvicorn
 
 class Mover(BaseModel):
     symbol: str
@@ -24,16 +23,13 @@ class TopstockAPI(StrEnum):
 
 app = FastAPI()
 
-@app.get("/")
-async def root():
-    return movers(MoverType.stocks)
-
 @app.get("/movers/{mover_type}")
 async def movers(mover_type: MoverType):
     try:
-        async with httpx2.AsyncCient(base_url = TopstockAPI.base_url) as client:
+        async with httpx2.AsyncClient(base_url = TopstockAPI.base_url) as client:
             if mover_type is MoverType.stocks:
-                response = await client.get(TopstockAPI.movers)
+                response = await client.get(TopstockAPI.movers + mover_type)
+                print("status:", response.status_code)
                 response.raise_for_status()
     except httpx2.TimeoutException:
         raise HTTPException(status_code=504, detail=HTTPErrorDetail.timeout)
@@ -41,6 +37,3 @@ async def movers(mover_type: MoverType):
         raise HTTPException(status_code=502, detail=HTTPErrorDetail.request_error)
 
     return response.json()
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
