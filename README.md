@@ -58,7 +58,7 @@ _Update these commands to match the final project layout._
 ## Roadmap
 
 - [x] FastAPI skeleton that calls the Vapor API and returns data
-- [ ] Single LLM call with tool calling against that API
+- [x] Single LLM call with tool calling against that API
 - [ ] News/filings tool and the multi-step agent loop
 - [ ] Persistence and run history
 - [ ] Eval set and CI
