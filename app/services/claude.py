@@ -1,7 +1,9 @@
 import anthropic
 import json
+import httpx2
 from typing import List
-from ..services.topstock import movers
+from enum import StrEnum
+from ..services.topstock import movers, MoverType
 
 client = anthropic.AsyncAnthropic()
 
@@ -23,18 +25,28 @@ TOOLS = [{
 }]
 TOOL_CHOICE = {"type":"auto", 
                "disable_parallel_tool_use": True}
+BOUNDARY_MESSAGE = "Only answer questions using the tool data and do not invent prices or tickers."
+
+class ClientStopReason(StrEnum):
+    end_turn = "end_turn"
+    tool_use = "tool_use"
 
 async def ask_claude(question: str) -> str:
     messages = [{"role": "user", "content": question,}]
-    response = await __create_request(messages)
-    tool_use = next(block for block in response.content if block.type == "tool_use")
+    response = await __send_request(messages)
+
+    if response.stop_reason == ClientStopReason.end_turn:
+        final_text = next(block for block in response.content if block.type == "text")
+        return final_text.text
+
+    tool_use = next(block for block in response.content if block.type == ClientStopReason.tool_use)
     print(f"stop reason: {response.stop_reason}")
     mover_type_requested = tool_use.input["mover_type"]
     print(f"Claude called {tool_use.name} with {mover_type_requested}")
 
     if mover_type_requested != None:
-        movers_result = await movers(mover_type_requested)
-    
+        tool_result = await ask_topstock(mover_type_requested)
+
     messages += [
         {"role": "assistant", "content": response.content},
         {
@@ -43,18 +55,32 @@ async def ask_claude(question: str) -> str:
                 {
                     "type": "tool_result", 
                     "tool_use_id": tool_use.id, 
-                    "content": json.dumps(movers_result),
+                    "content": tool_result,
                     }
             ],
         },
+        {"role": "user", "content": BOUNDARY_MESSAGE}
     ]
 
-    followup = await __create_request(messages)
+    followup = await __send_request(messages)
     final_text = next(block for block in followup.content if block.type == "text")
 
     return final_text.text
 
-async def __create_request(messages: List) -> anthropic.Anthropic.Message:
+async def ask_topstock(mover_type: MoverType) -> str:
+    """
+    Main tool call for market research. Can error.
+    """
+    try:
+        movers_result = await movers(mover_type)
+        return json.dumps(movers_result)
+    except httpx2.HTTPStatusError as http_error:
+        error_code = http_error.response.status_code
+        error_detail = http_error.response.text
+        return f"tool_error with code: {error_code} and description {error_detail}"
+
+
+async def __send_request(messages: List) -> anthropic.Anthropic.Message:
     """
     Create anthropic client request from existing messages.
     """
