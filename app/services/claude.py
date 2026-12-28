@@ -1,11 +1,13 @@
 import anthropic
 import json
 import httpx2
+import logging
 from typing import List
 from enum import StrEnum
 from ..services.topstock import movers, MoverType
 
 client = anthropic.AsyncAnthropic()
+log = logging.getLogger("app")
 
 MODEL_NAME="claude-sonnet-5-6"
 MAX_TOKENS_PER_REQUEST=1024
@@ -40,9 +42,9 @@ async def ask_claude(question: str) -> str:
         return final_text.text
 
     tool_use = next(block for block in response.content if block.type == ClientStopReason.tool_use)
-    print(f"stop reason: {response.stop_reason}")
     mover_type_requested = tool_use.input["mover_type"]
-    print(f"Claude called {tool_use.name} with {mover_type_requested}")
+    log.info("stop_reason: %s", response.stop_reason)
+    log.info("tool use: %s, parameter(s), %s", tool_use.name, mover_type_requested)
 
     if mover_type_requested != None:
         tool_result = await ask_topstock(mover_type_requested)
@@ -85,10 +87,18 @@ async def __send_request(messages: List) -> anthropic.Anthropic.Message:
     Create anthropic client request from existing messages.
     """
     
-    return await client.messages.create(
+    message = await client.messages.create(
                 model=MODEL_NAME,
                 max_tokens=MAX_TOKENS_PER_REQUEST,
                 tools=TOOLS,
                 tool_choice=TOOL_CHOICE,
                 messages=messages,
             )
+
+    log.info("Input tokens: %s", message.usage.input_tokens)
+    log.info("Thinking tokens: %s", message.usage.output_tokens_details.thinking_tokens)
+    log.info("Output tokens: %s", message.usage.output_tokens)
+    log.info("Service tier: %s", message.usage.service_tier)
+    log.info("Speed: %s", message.usage.speed)
+
+    return message
