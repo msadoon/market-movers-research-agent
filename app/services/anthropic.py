@@ -49,8 +49,9 @@ class AnthropicService:
 
         tool_use = next(block for block in response.content if block.type == AnthropicService.ClientStopReason.tool_use)
         mover_type_requested = tool_use.input["mover_type"]
-        self._log.info("stop_reason: %s", response.stop_reason)
-        self._log.info("tool use: %s, parameter(s), %s", tool_use.name, mover_type_requested)
+        if self._log.isEnabledFor(logging.INFO):
+            self._log.info("stop_reason: %s", response.stop_reason)
+            self._log.info("tool use: %s, parameter(s), %s", tool_use.name, mover_type_requested)
 
         if mover_type_requested != None:
             tool_result = await self.__ask_tool_service(mover_type_requested)
@@ -100,11 +101,12 @@ class AnthropicService:
                     tool_choice=self.TOOL_CHOICE,
                     messages=messages,
                 )
-
-        self._log.info("Input tokens: %s", message.usage.input_tokens)
-        self._log.info("Thinking tokens: %s", message.usage.output_tokens_details.thinking_tokens)
-        self._log.info("Output tokens: %s", message.usage.output_tokens)
-        self._log.info("Service tier: %s", message.usage.service_tier)
-        self._log.info("Speed: %s", message.usage.speed)
+        
+        if self._log.isEnabledFor(logging.INFO):
+            self._log.info("Input tokens: %s", message.usage.input_tokens)
+            self._log.info("Thinking tokens: %s", message.usage.output_tokens_details.thinking_tokens)
+            self._log.info("Output tokens: %s", message.usage.output_tokens)
+            self._log.info("Service tier: %s", message.usage.service_tier)
+            self._log.info("Speed: %s", message.usage.speed)
 
         return message
