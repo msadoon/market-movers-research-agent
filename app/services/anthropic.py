@@ -6,7 +6,7 @@ from typing import List
 from enum import StrEnum
 from .movers import MoversService, MoverType
 
-class ClaudeService:
+class AnthropicService:
     class ClientStopReason(StrEnum):
             end_turn = "end_turn"
             tool_use = "tool_use"
@@ -33,28 +33,28 @@ class ClaudeService:
 
     _log = logging.getLogger("app")
     _claude_client: anthropic.AsyncAnthropic
-    _movers_client: MoversService
+    _tool_service: MoversService
 
-    def __init__(self, http_client: httpx2.AsyncClient) -> None:
-       self._claude_client = anthropic.AsyncAnthropic(http_client=http_client)
-       self._movers_client = MoversService(http_client=http_client)
+    def __init__(self, claude_client: anthropic.AsyncAnthropic, tool_service: MoversService) -> None:
+       self._claude_client = claude_client
+       self._tool_service = tool_service
 
     async def ask_claude(self, question: str) -> str:
         messages = [{"role": "user", "content": question,}]
         response = await self.__send_request(messages)
 
-        if response.stop_reason == ClaudeService.ClientStopReason.end_turn:
+        if response.stop_reason == AnthropicService.ClientStopReason.end_turn:
             final_text = next(block for block in response.content if block.type == "text")
             return final_text.text
 
-        tool_use = next(block for block in response.content if block.type == ClaudeService.ClientStopReason.tool_use)
+        tool_use = next(block for block in response.content if block.type == AnthropicService.ClientStopReason.tool_use)
         mover_type_requested = tool_use.input["mover_type"]
         self._log.info("stop_reason: %s", response.stop_reason)
         self._log.info("tool use: %s, parameter(s), %s", tool_use.name, mover_type_requested)
 
         if mover_type_requested != None:
-            tool_result = await self.ask_movers(mover_type_requested)
-
+            tool_result = await self.__ask_tool_service(mover_type_requested)
+   
         messages += [
             {"role": "assistant", "content": response.content},
             {
@@ -75,12 +75,12 @@ class ClaudeService:
 
         return final_text.text
 
-    async def ask_movers(self, mover_type: MoverType) -> str:
+    async def __ask_tool_service(self, mover_type: MoverType) -> str:
         """
         Main tool call for market research. Can error.
         """
         try:
-            movers_result = await self._movers_client.movers(mover_type)
+            movers_result = await self._tool_service.movers(mover_type)
             return json.dumps(movers_result)
         except httpx2.HTTPStatusError as http_error:
             error_code = http_error.response.status_code

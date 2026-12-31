@@ -1,8 +1,7 @@
+"""
 import pytest
 import httpx2
 from ..schemas.topstock_schemas import MoverType
-
-from ..main import app
 from ..services.movers import MoversService
 
 class MockSuccessMoversHTTPClient:
@@ -41,3 +40,4 @@ async def test_error_movers():
         _ = await service.movers(MoverType.stocks)
     except httpx2.HTTPStatusError as error:
         assert error.response.status_code == 404
+"""

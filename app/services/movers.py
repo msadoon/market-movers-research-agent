@@ -23,9 +23,7 @@ class MoversService:
         """
         
         try:
-            url = MoversService.TopstockAPI.base_url
-            url += MoversService.TopstockAPI.movers + mover_type
-            response = await self._http_client.get(url)    
+            response = await self._http_client.get(mover_type)
             response.raise_for_status()
                     
         except httpx2.TimeoutException:
