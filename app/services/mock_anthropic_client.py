@@ -28,11 +28,7 @@ class MockMessages:
         self._sampleMessage = message
     
     async def create(self, **kwargs) -> MockMessage:
-        message_copy = copy.deepcopy(self._sampleMessage)
-        # Remove content blocks as they are used up.
-        self._sampleMessage.content.pop(0)
-        
-        return message_copy
+        return self._sampleMessage
 
 class MockAsyncAnthropicClient:
     messages = MockMessages
