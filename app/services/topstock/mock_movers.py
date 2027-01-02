@@ -1,5 +1,5 @@
 from typing import Dict
-from ..services.movers import MoverType
+from app.services.topstock.movers import MoverType
 from fastapi import HTTPException
 
 class MockMoversService:

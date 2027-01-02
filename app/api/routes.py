@@ -1,8 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Body, Depends
-from .deps import get_anthropic_service
-from ..schemas.research_schemas import AskRequest, AskResponse
-from ..services.anthropic import AnthropicService
+from app.api.deps import get_anthropic_service
+from app.schemas.research_schemas import AskRequest, AskResponse
+from app.services.anthropic.anthropic import AnthropicService
 
 router = APIRouter()
 

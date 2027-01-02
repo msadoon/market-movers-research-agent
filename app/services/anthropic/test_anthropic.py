@@ -1,8 +1,8 @@
 import pytest
 from fastapi import HTTPException
-from ..services.mock_anthropic_client import MockAsyncAnthropicClient, MockContentBlock, MockMessage, MockMessages
-from ..services.mock_movers import MockMoversService
-from ..services.anthropic import AnthropicService
+from app.services.anthropic.mock_anthropic_client import MockAsyncAnthropicClient, MockContentBlock, MockMessage, MockMessages
+from app.services.topstock.mock_movers import MockMoversService
+from app.services.anthropic.anthropic import AnthropicService
 
 _EXPECTED_FINAL_ANSWER = "final_text"
 _EXPECTED_ERROR = "expected_error"

@@ -4,7 +4,7 @@ import httpx2
 import logging
 from typing import List
 from enum import StrEnum
-from .movers import MoversService, MoverType
+from app.services.topstock.movers import MoversService, MoverType
 
 class AnthropicService:
     class ClientStopReason(StrEnum):

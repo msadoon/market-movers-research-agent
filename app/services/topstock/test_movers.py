@@ -1,8 +1,7 @@
 import pytest
-import json
 from httpx2 import AsyncClient, MockTransport, Request, Response, HTTPStatusError
-from ..schemas.topstock_schemas import MoverType
-from ..services.movers import MoversService
+from app.schemas.topstock_schemas import MoverType
+from app.services.topstock.movers import MoversService
 
 _ERROR = "error"
 _NO_ERROR = "no_error"

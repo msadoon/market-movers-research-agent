@@ -1,7 +1,7 @@
 import httpx2
 from enum import StrEnum
 from fastapi import HTTPException
-from ..schemas.topstock_schemas import MoverType
+from app.schemas.topstock_schemas import MoverType
 
 class MoversService:
     _http_client: httpx2.AsyncClient

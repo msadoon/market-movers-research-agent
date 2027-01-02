@@ -1,5 +1,5 @@
-from ..services.movers import MoversService
-from ..services.anthropic import AnthropicService
+from app.services.topstock.movers import MoversService
+from app.services.anthropic.anthropic import AnthropicService
 from httpx2 import AsyncClient
 from fastapi import Depends
 from typing import Annotated

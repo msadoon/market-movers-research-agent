@@ -1,5 +1,4 @@
 from typing import List, Dict
-import copy
 
 class MockContentBlock:
     type: str

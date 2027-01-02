@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 import json
-from .deps import anthropic_service
-from ..services.mock_anthropic import MockAnthropicService
-from ..main import app
+from app.api.deps import anthropic_service
+from app.services.anthropic.mock_anthropic import MockAnthropicService
+from app.main import app
 
 async def override_anthropic_service() -> MockAnthropicService:
     return MockAnthropicService()
